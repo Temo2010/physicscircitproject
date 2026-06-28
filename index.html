@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical Blueprint: Circuit 01-A</title>
+    <style>
+        :root {
+            --blueprint-blue: #003366;
+            --ink-white: rgba(255, 255, 255, 0.9);
+            --grid-line: rgba(255, 255, 255, 0.15);
+        }
+
+        body {
+            background-color: var(--blueprint-blue);
+            background-image: 
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 40px 40px;
+            color: var(--ink-white);
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 40px 20px; /* Reduced side padding */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .title-block {
+            border: 2px solid var(--ink-white);
+            padding: 20px;
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            box-sizing: border-box;
+        }
+
+        .title-block h1 {
+            margin: 0;
+            font-size: 1.8rem; /* Scaled down slightly for default */
+            border-bottom: 2px solid var(--ink-white);
+            padding-bottom: 10px;
+        }
+
+        .meta-data {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap; /* Allows wrapping on very small screens */
+            padding-top: 10px;
+            font-size: 0.8rem;
+            gap: 10px;
+        }
+
+        #frame-container {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 30px;
+            border: 2px solid var(--ink-white);
+            background: #000;
+        }
+
+        .control-panel {
+            margin: 30px 0;
+            text-align: center;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        button {
+            background: transparent;
+            color: var(--ink-white);
+            border: 2px solid var(--ink-white);
+            padding: 15px 50px;
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            width: auto;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background: var(--ink-white);
+            color: var(--blueprint-blue);
+        }
+
+        .schematic-container {
+            display: grid;
+            /* Keeps items at least 280px wide, or stacks them if the screen is smaller */
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2px;
+            background-color: var(--ink-white);
+            border: 2px solid var(--ink-white);
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .component {
+            background-color: var(--blueprint-blue);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .component h2 {
+            font-size: 0.85rem;
+            margin: 0 0 20px 0;
+            text-decoration: underline;
+            width: 100%;
+        }
+
+        .icon-container {
+            width: 80px;
+            height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .png-icon {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
+            opacity: 0.9;
+        }
+
+        #led-icon { opacity: 0.5; }
+
+        p { font-size: 0.8rem; line-height: 1.4; margin: 0; text-align: left; width: 100%; }
+
+        .motherboard-command {
+            margin-top: 40px;
+            width: 100%;
+            max-width: 900px;
+            border: 2px solid var(--ink-white);
+            padding: 30px;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .command-header {
+            border-bottom: 2px solid var(--ink-white);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Responsive Switches and Sliders */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: transparent;
+            border: 2px solid var(--ink-white);
+        }
+
+        input:checked + .slider { background-color: var(--ink-white); }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px; width: 26px;
+            left: 2px; bottom: 2px;
+            background-color: var(--ink-white);
+            transition: 0.3s;
+        }
+        input:checked + .slider:before { 
+            transform: translateX(26px); 
+            background-color: var(--blueprint-blue);
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 2px; background: var(--ink-white);
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            border: 2px solid var(--ink-white);
+            height: 20px; width: 10px;
+            background: var(--blueprint-blue);
+            margin-top: -9px;
+        }
+
+        #status-console {
+            background: rgba(0,0,0,0.3);
+            color: #fff;
+            padding: 15px;
+            font-size: 0.75rem;
+            height: 100px;
+            overflow-y: auto;
+            border: 1px solid var(--ink-white);
+            margin-top: 20px;
+        }
+
+        /* --- RESPONSIVE QUERIES --- */
+        @media (max-width: 768px) {
+            body { padding: 20px 15px; }
+            
+            .title-block h1 { font-size: 1.4rem; }
+            
+            .controls-grid {
+                grid-template-columns: 1fr; /* Stack controls vertically */
+                gap: 20px;
+            }
+
+            button {
+                width: 100%; /* Full width button on mobile */
+                padding: 15px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .meta-data {
+                flex-direction: column; /* Stack date and name */
+                align-items: flex-start;
+            }
+            
+            .motherboard-command {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="title-block">
+        <h1>PROJECT: MOTOR_LED_SYSTEM_01</h1>
+        <div class="meta-data">
+            <span>DRAWING NO: -22-</span>
+            <span>Motaem | Angie</span>
+            <span>DATE: 2026-MAR-11</span>
+        </div>
+    </div>
+
+    <div class="control-panel">
+        <button onclick="toggleFrame()">Open Simulation Frame</button>
+    </div>
+
+    <div id="frame-container">
+        <iframe src="https://withdiode.com/embed/0287dbaa-b9c2-49fc-ab5b-bb6de2b491c9" style="width:100%; height:400px; border:none; overflow:hidden;" title="Untitled (fork)" sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts" ></iframe>
+    </div>
+
+    <div class="schematic-container">
+        <div class="component">
+            <h2>01. BATTERY</h2>
+            <div class="icon-container"><img src="battery.png" alt="Battery" class="png-icon"></div>
+            <p>PRIMARY VOLTAGE SOURCE. Provides electrical pressure.</p>
+        </div>
+        <div class="component">
+            <h2>02. RESISTOR</h2>
+            <div class="icon-container"><img src="resistor.png" alt="Resistor" class="png-icon"></div>
+            <p>LIMITER. Introduces controlled impedance.</p>
+        </div>
+        <div class="component">
+            <h2>03. LED</h2>
+            <div class="icon-container">
+                <img src="led.png" id="led-icon" alt="LED" class="png-icon">
+            </div>
+            <p>INDICATOR. Emits photons when forward-biased.</p>
+        </div>
+        <div class="component">
+            <h2>04. MOTOR</h2>
+            <div class="icon-container"><img src="https://img.icons8.com/ios/100/000000/engine.png" alt="Motor" class="png-icon"></div>
+            <p>MECHANICAL LOAD. Transduces electrical energy.</p>
+        </div>
+        <div class="component">
+            <h2>05. CAPACITOR</h2>
+            <div class="icon-container"><img src="https://img.icons8.com/ios/100/000000/capacitor.png" alt="Capacitor" class="png-icon"></div>
+            <p>ENERGY BUFFER. Stabilizes voltage supply.</p>
+        </div>
+        <div class="component">
+            <h2>06. Breadboard</h2>
+            <div class="icon-container"><img src="motherboard.png" alt="Breadboard" class="png-icon"></div>
+            <p>The backbone that holds and connects everything together.</p>
+        </div>
+    </div>
+
+    <div class="motherboard-command">
+        <div class="command-header">Motherboard Interface v1.1</div>
+        <div class="controls-grid">
+            <div class="control-group">
+                <span class="label">Main Bus Power</span>
+                <label class="switch">
+                    <input type="checkbox" id="power-toggle" checked onchange="handlePower(this.checked)">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="control-group">
+                <span class="label">Voltage Regulator: <span id="v-val">5.0</span>V</span>
+                <input type="range" id="v-range" min="0" max="12" step="0.1" value="5" oninput="updateVoltage(this.value)">
+            </div>
+        </div>
+        <div id="status-console">> System Ready. Power: ON. Voltage: 5.0V.</div>
+    </div>
+
+    <script>
+        const led = document.getElementById('led-icon');
+        const vRange = document.getElementById('v-range');
+        const powerToggle = document.getElementById('power-toggle');
+
+        function toggleFrame() {
+            const frame = document.getElementById('frame-container');
+            const btn = document.querySelector('button');
+            const isOpen = frame.style.display === "block";
+            frame.style.display = isOpen ? "none" : "block";
+            btn.innerText = isOpen ? "Open Simulation Frame" : "Close Simulation Frame";
+            logStatus('Simulation Frame', isOpen ? 'CLOSED' : 'OPENED');
+        }
+
+        function updateVoltage(val) {
+            document.getElementById('v-val').innerText = val;
+            if (powerToggle.checked) {
+                const intensity = val / 12;
+                led.style.opacity = 0.2 + (intensity * 0.8);
+                led.style.filter = `brightness(0) invert(1) drop-shadow(0 0 ${intensity * 15}px white)`;
+            }
+            logStatus('Voltage Regulator', `SET TO ${val}V`);
+        }
+
+        function handlePower(isOn) {
+            if (!isOn) {
+                led.style.opacity = "0.1";
+                led.style.filter = "brightness(0) invert(1)";
+                logStatus('Power Bus', 'DISABLED');
+            } else {
+                updateVoltage(vRange.value);
+                logStatus('Power Bus', 'ENABLED');
+            }
+        }
+
+        function logStatus(module, msg) {
+            const console = document.getElementById('status-console');
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            console.innerHTML += `<br>[${time}] ${module}: ${msg}`;
+            console.scrollTop = console.scrollHeight;
+        }
+
+        updateVoltage(5);
+    </script>
+</body>
+</html>
